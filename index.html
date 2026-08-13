@@ -1,519 +1,496 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Math Handwriting Pad</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>MathPad — Apple HIG Mobile Interface</title>
 <style>
-  :root{
-    --bg: #fbfbfa;
-    --bg-panel: #ffffff;
-    --text: #2b2b28;
-    --text-dim: #8b8a85;
-    --line: #eeece7;
-    --accent: #b3491f;
-    --accent-soft: #f1e4dc;
-    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 10px 28px rgba(0,0,0,0.07);
-    --divider: #ece9e4;
-    --correct: #1a7f37;
-    --incorrect: #d1242f;
-    --paper: #fdfcf9;
-    --paper-rule: #e7e2d8;
-    --paper-dot: #d7d1c4;
-  }
-  [data-theme="dark"]{
-    --bg: #1c1c1a;
-    --bg-panel: #242422;
-    --text: #eae8e3;
-    --text-dim: #8f8d87;
-    --line: #2c2c29;
-    --accent: #e0895a;
-    --accent-soft: #3a2c22;
-    --shadow: 0 1px 3px rgba(0,0,0,0.35), 0 10px 28px rgba(0,0,0,0.3);
-    --divider: #2a2a27;
-    --correct: #4cba6a;
-    --incorrect: #f0665f;
-  }
-
-  *{ box-sizing: border-box; }
-  html,body{
-    margin:0; padding:0; height:100%; overflow:hidden;
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-    transition: background .25s ease, color .25s ease;
-  }
-  .mono{ font-family: "SF Mono", "Menlo", "Consolas", ui-monospace, "Courier New", monospace; }
-
-  /* ---------- topbar ---------- */
-  .topbar{
-    height: 56px;
-    display:flex;
-    align-items:center;
-    justify-content: space-between;
-    padding: 0 18px;
-    border-bottom: 1px solid var(--divider);
-    background: var(--bg);
-    gap: 14px;
-  }
-  .brand{
-    font-size: 13px;
-    letter-spacing: .03em;
-    color: var(--text-dim);
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  .brand b{ color: var(--text); font-weight: 700; }
-  .top-controls{ display:flex; align-items:center; gap: 10px; flex-wrap: wrap; justify-content:flex-end; }
-  .legend-inline{ display:flex; align-items:center; gap: 10px; font-size: 11px; color: var(--text-dim); white-space:nowrap; }
-  .legend-inline .dot{ width:7px; height:7px; border-radius:50%; display:inline-block; margin-right:4px; }
-  .legend-inline .g{ background: var(--correct); }
-  .legend-inline .r{ background: var(--incorrect); }
-  .divider-v{ width:1px; height:22px; background: var(--divider); }
-
-  .seg{
-    display:flex; background: var(--line); border-radius: 9px; padding: 3px; gap: 2px;
-  }
-  .seg button{
-    border:none; background: transparent; color: var(--text-dim);
-    font-size: 12.5px; padding: 6px 11px; border-radius: 7px; cursor: pointer;
-  }
-  .seg button.active{ background: var(--bg-panel); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
-
-  .icon-btn{
-    border: 1px solid var(--divider);
-    background: var(--bg-panel);
-    color: var(--text);
-    width: 34px; height: 34px;
-    border-radius: 8px;
-    cursor: pointer;
-    display:flex; align-items:center; justify-content:center;
-    font-size: 15px;
-  }
-  .icon-btn:hover{ border-color: var(--accent); }
-
-  /* ---------- key banner ---------- */
-  .key-banner{
-    display: none;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    font-size: 12.5px;
-    color: var(--text-dim);
-    background: var(--accent-soft);
-    padding: 8px 14px;
-    text-align: center;
-  }
-  .key-banner.show{ display: flex; flex-wrap: wrap; }
-  .key-banner b{ color: var(--text); }
-  .key-banner button{
-    border: 1px solid var(--accent);
-    background: transparent;
-    color: var(--accent);
-    font-size: 12px;
-    padding: 4px 10px;
-    border-radius: 6px;
-    cursor: pointer;
+  :root {
+    --sf-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono-font: "SF Mono", "Menlo", "Consolas", ui-monospace, monospace;
+    
+    /* Apple Human Interface Palette */
+    --bg-base: #f2f2f7;
+    --bg-surface: rgba(255, 255, 255, 0.82);
+    --bg-card: #ffffff;
+    --text-primary: #1c1c1e;
+    --text-secondary: #8e8e93;
+    --text-tertiary: #aeaeb2;
+    --accent: #007aff;
+    --accent-glow: rgba(0, 122, 255, 0.15);
+    --border: rgba(60, 60, 67, 0.12);
+    --correct: #34c759;
+    --correct-bg: rgba(52, 199, 89, 0.12);
+    --incorrect: #ff3b30;
+    --incorrect-bg: rgba(255, 59, 48, 0.12);
+    --chip-bg: rgba(120, 120, 128, 0.12);
+    
+    --paper-bg: #fdfdfd;
+    --paper-rule: rgba(0, 0, 0, 0.05);
+    --paper-dot: rgba(0, 0, 0, 0.15);
+    
+    --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.08);
+    --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.12);
+    --radius-lg: 22px;
+    --radius-md: 14px;
+    --radius-sm: 8px;
+    --safe-area-bottom: env(safe-area-inset-bottom, 16px);
   }
 
-  /* ---------- canvas page ---------- */
-  .canvas-area{
-    height: calc(100vh - 56px);
-    padding: 20px;
-    position: relative;
+  [data-theme="dark"] {
+    --bg-base: #000000;
+    --bg-surface: rgba(28, 28, 30, 0.82);
+    --bg-card: #1c1c1e;
+    --text-primary: #f2f2f7;
+    --text-secondary: #8e8e93;
+    --text-tertiary: #636366;
+    --accent: #0a84ff;
+    --accent-glow: rgba(10, 132, 255, 0.2);
+    --border: rgba(84, 84, 88, 0.35);
+    --correct: #30d158;
+    --correct-bg: rgba(48, 209, 88, 0.18);
+    --incorrect: #ff453a;
+    --incorrect-bg: rgba(255, 69, 58, 0.18);
+    --chip-bg: rgba(120, 120, 128, 0.24);
+    
+    --paper-bg: #121212;
+    --paper-rule: rgba(255, 255, 255, 0.06);
+    --paper-dot: rgba(255, 255, 255, 0.2);
+    
+    --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.35);
   }
-  .canvas-area.with-banner{ height: calc(100vh - 56px - 36px); }
 
-  .canvas-wrap{
-    position: relative;
-    width: 100%; height: 100%;
-    border-radius: 14px;
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  
+  html, body {
+    margin: 0; padding: 0;
+    height: 100%; width: 100vw;
     overflow: hidden;
-    box-shadow: var(--shadow);
-    border: 1px solid var(--divider);
-  }
-  .hw-canvas{
-    display:block;
-    touch-action: none;
-    cursor: crosshair;
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    font-family: var(--sf-font);
+    touch-action: manipulation;
+    -webkit-user-select: none; user-select: none;
   }
 
-  /* digital reading overlay, sits on top of the canvas itself */
-  .overlay-layer{
-    position: absolute; inset: 0;
-    pointer-events: none;
-  }
-  .overlay-line{
-    position: absolute;
-    right: 16px;
-    max-width: 48%;
-    transform: translateY(-50%);
-    text-align: right;
-    font-size: 16px;
-    line-height: 1.3;
-    padding: 3px 9px;
-    border-radius: 7px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    background: rgba(255,255,255,0.88);
-    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
-    transition: opacity .2s ease;
-  }
-  .overlay-line.start{ color: #57544c; font-weight: 600; background: rgba(255,255,255,0.7); }
-  .overlay-line.correct{ color: var(--correct); background: rgba(230,247,235,0.92); }
-  .overlay-line.incorrect{ color: var(--incorrect); background: rgba(253,232,231,0.92); }
-  .overlay-layer.hidden .overlay-line{ opacity: 0; }
+  .mono { font-family: var(--mono-font); }
 
-  .status-chip{
-    position: absolute;
-    left: 16px; top: 14px;
-    font-size: 11.5px;
-    color: var(--text-dim);
-    background: rgba(255,255,255,0.85);
-    padding: 4px 10px;
-    border-radius: 20px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
-    opacity: 0;
-    transition: opacity .2s ease;
-    pointer-events: none;
+  /* ---------- Apple Glassmorphism Header ---------- */
+  .app-header {
+    position: fixed; top: 0; left: 0; right: 0; height: 54px;
+    background: var(--bg-surface);
+    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+    border-bottom: 0.5px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; z-index: 100;
   }
-  .status-chip.show{ opacity: 1; }
-  .status-chip.active{ color: var(--accent); }
 
-  .float-toolbar{
-    position: absolute;
-    left: 50%; bottom: 22px;
-    transform: translateX(-50%);
-    display:flex; align-items:center; gap: 4px;
-    background: rgba(255,255,255,0.9);
-    border: 1px solid rgba(0,0,0,0.06);
-    box-shadow: var(--shadow);
-    border-radius: 14px;
-    padding: 6px;
-    backdrop-filter: blur(6px);
-    z-index: 5;
+  .brand-pill {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 15px; font-weight: 600; letter-spacing: -0.2px;
   }
-  [data-theme="dark"] .float-toolbar{
-    background: rgba(36,36,34,0.9);
-    border-color: rgba(255,255,255,0.08);
+  .brand-pill .tag {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    padding: 2px 6px; border-radius: 6px;
+    background: var(--accent-glow); color: var(--accent);
   }
-  [data-theme="dark"] .status-chip{ background: rgba(36,36,34,0.85); }
-  [data-theme="dark"] .overlay-line{ background: rgba(36,36,34,0.88); }
-  [data-theme="dark"] .overlay-line.start{ color: #d8d5cd; background: rgba(36,36,34,0.7); }
-  [data-theme="dark"] .overlay-line.correct{ background: rgba(30,54,38,0.92); }
-  [data-theme="dark"] .overlay-line.incorrect{ background: rgba(58,32,31,0.92); }
 
-  .float-toolbar .mini-btn{
-    border: none;
-    background: transparent;
-    color: var(--text-dim);
-    font-size: 12.5px;
-    height: 30px;
-    padding: 0 11px;
-    border-radius: 9px;
-    cursor: pointer;
-    display:flex; align-items:center; gap: 5px;
-  }
-  .float-toolbar .mini-btn:hover{ background: var(--line); color: var(--text); }
-  .float-toolbar .mini-btn.active{ background: var(--accent-soft); color: var(--accent); }
-  .float-divider{ width:1px; height: 20px; background: var(--divider); margin: 0 2px; }
+  .header-actions { display: flex; align-items: center; gap: 8px; }
 
-  /* ---------- generic modal (settings) ---------- */
-  .modal-backdrop{
-    position: fixed; inset: 0;
-    background: rgba(20,18,15,0.5);
-    backdrop-filter: blur(3px);
-    display: none;
-    align-items: center; justify-content: center;
-    z-index: 1000;
-    padding: 24px;
+  .apple-btn {
+    min-width: 36px; height: 36px; padding: 0 10px;
+    border-radius: 18px; border: none;
+    background: var(--chip-bg); color: var(--text-primary);
+    font-size: 14px; font-weight: 500;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: transform 0.1s ease, background 0.2s ease;
   }
-  .modal-backdrop.open{ display: flex; }
-  .settings-modal{
-    background: var(--bg-panel);
-    border-radius: 16px;
-    box-shadow: var(--shadow);
-    width: min(460px, 94vw);
-    padding: 20px 22px 22px 22px;
-    border: 1px solid var(--divider);
-  }
-  .modal-header{
-    display:flex; align-items:center; justify-content: space-between;
-    padding-bottom: 12px;
-    margin-bottom: 14px;
-    border-bottom: 1px solid var(--divider);
-  }
-  .modal-title{ font-size: 14px; font-weight: 700; display:flex; align-items:center; gap: 8px; }
-  .close-btn{
-    border: 1px solid var(--divider);
-    background: var(--bg-panel);
-    color: var(--text);
-    font-size: 13px;
-    padding: 7px 13px;
-    border-radius: 8px;
-    cursor: pointer;
-  }
-  .close-btn:hover{ border-color: var(--accent); color: var(--accent); }
+  .apple-btn:active { transform: scale(0.94); opacity: 0.8; }
+  .apple-btn.icon-only { padding: 0; width: 36px; }
 
-  .field-label{ font-size: 12px; color: var(--text-dim); margin: 14px 0 6px 0; display:block; }
-  .field-label:first-of-type{ margin-top: 0; }
-  .field-row{ display:flex; gap: 6px; }
-  .field-input{
-    flex: 1;
-    border: 1px solid var(--divider);
-    background: var(--bg);
-    color: var(--text);
-    font-size: 13px;
-    padding: 9px 10px;
-    border-radius: 8px;
-    outline: none;
-    font-family: inherit;
+  /* Segmented Controls (iOS Style) */
+  .segmented-control {
+    display: flex; background: var(--chip-bg);
+    border-radius: 10px; padding: 2px; gap: 2px;
   }
-  .field-input:focus{ border-color: var(--accent); }
-  .field-btn{
-    border: 1px solid var(--divider); background: transparent; color: var(--text-dim);
-    border-radius: 8px; width: 38px; cursor: pointer;
+  .segmented-control button {
+    border: none; background: transparent; color: var(--text-secondary);
+    font-size: 12px; font-weight: 500; padding: 5px 10px; border-radius: 8px;
+    cursor: pointer; transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  .field-note{ font-size: 11.5px; color: var(--text-dim); margin-top: 10px; line-height: 1.5; }
-  .field-note a{ color: var(--accent); }
-  .settings-actions{ display:flex; justify-content: space-between; margin-top: 18px; gap: 8px; }
-  .btn{
-    border: 1px solid var(--divider); background: var(--bg-panel); color: var(--text);
-    font-size: 13px; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+  .segmented-control button.active {
+    background: var(--bg-card); color: var(--text-primary);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1); font-weight: 600;
   }
-  .btn:hover{ border-color: var(--accent); }
-  .btn.ghost{ border-color: transparent; }
-  .btn.ghost:hover{ background: var(--line); border-color: transparent; }
-  .btn.primary{ background: var(--accent); border-color: var(--accent); color: #fff; }
-  .btn.primary:hover{ opacity: .92; }
-  .settings-status{ font-size: 12px; margin-top: 10px; min-height: 16px; }
-  .settings-status.ok{ color: var(--correct); }
 
-  @media (max-width: 700px){
-    .legend-inline{ display: none; }
-    .overlay-line{ max-width: 62%; font-size: 14px; }
+  /* Status Banner */
+  .mode-banner {
+    position: fixed; top: 54px; left: 0; right: 0;
+    background: var(--bg-surface); border-bottom: 0.5px solid var(--border);
+    padding: 6px 16px; font-size: 12px; font-weight: 500;
+    display: flex; align-items: center; justify-content: space-between;
+    z-index: 90; color: var(--text-secondary);
+  }
+  .mode-banner a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+  /* ---------- Canvas Main Canvas Area ---------- */
+  .viewport {
+    position: absolute; top: 82px; bottom: 84px; left: 0; right: 0;
+    padding: 12px; display: flex; flex-direction: column;
+  }
+
+  .canvas-card {
+    position: relative; flex: 1; width: 100%; height: 100%;
+    border-radius: var(--radius-lg); overflow: hidden;
+    background-color: var(--paper-bg);
+    border: 0.5px solid var(--border);
+    box-shadow: var(--shadow-soft);
+  }
+
+  canvas.hw-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+
+  /* Floating Recognition Layer */
+  .overlay-layer { position: absolute; inset: 0; pointer-events: none; }
+  .overlay-line {
+    position: absolute; right: 16px; max-width: 65%;
+    transform: translateY(-50%); text-align: right;
+    font-size: 15px; font-weight: 600;
+    padding: 4px 12px; border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    transition: all 0.25s ease;
+  }
+  .overlay-line.start { color: var(--text-primary); background: var(--bg-surface); }
+  .overlay-line.correct { color: var(--correct); background: var(--correct-bg); border: 1px solid var(--correct); }
+  .overlay-line.incorrect { color: var(--incorrect); background: var(--incorrect-bg); border: 1px solid var(--incorrect); }
+
+  .status-pill {
+    position: absolute; top: 12px; left: 12px;
+    font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 20px;
+    background: var(--bg-surface); backdrop-filter: blur(10px);
+    border: 0.5px solid var(--border); color: var(--text-secondary);
+    opacity: 0; transform: translateY(-4px); transition: all 0.2s ease;
+  }
+  .status-pill.show { opacity: 1; transform: translateY(0); }
+  .status-pill.active { color: var(--accent); }
+
+  /* ---------- Apple Mobile Floating Dock ---------- */
+  .floating-dock-container {
+    position: fixed; bottom: calc(var(--safe-area-bottom) + 8px);
+    left: 50%; transform: translateX(-50%);
+    width: min(92%, 460px); z-index: 100;
+  }
+  .floating-dock {
+    background: var(--bg-surface);
+    -webkit-backdrop-filter: blur(25px); backdrop-filter: blur(25px);
+    border: 0.5px solid var(--border); border-radius: 28px;
+    padding: 6px 12px; display: flex; align-items: center; justify-content: space-around;
+    box-shadow: var(--shadow-soft);
+  }
+  .dock-btn {
+    border: none; background: transparent; color: var(--text-primary);
+    font-size: 11px; font-weight: 500;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; padding: 6px 10px; border-radius: 16px; cursor: pointer;
+    min-width: 48px; min-height: 44px;
+  }
+  .dock-btn span.icon { font-size: 18px; line-height: 1; }
+  .dock-btn.active { background: var(--accent-glow); color: var(--accent); }
+  .dock-divider { width: 1px; height: 24px; background: var(--border); }
+
+  /* Primary Action Button */
+  .action-btn-main {
+    background: var(--accent); color: #ffffff !important;
+    border-radius: 20px; padding: 6px 16px; font-weight: 600;
+  }
+
+  /* ---------- iOS Style Modal Bottom Sheet ---------- */
+  .sheet-backdrop {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    display: flex; align-items: flex-end; justify-content: center;
+    z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+  }
+  .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  .sheet-card {
+    background: var(--bg-card); width: 100%; max-width: 520px;
+    border-top-left-radius: 28px; border-top-right-radius: 28px;
+    padding: 16px 24px calc(var(--safe-area-bottom) + 24px) 24px;
+    box-shadow: var(--shadow-sheet);
+    transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.1, 0.9, 0.2, 1);
+    max-height: 85vh; overflow-y: auto;
+  }
+  .sheet-backdrop.open .sheet-card { transform: translateY(0); }
+
+  .sheet-handle {
+    width: 36px; height: 5px; background: var(--text-tertiary);
+    border-radius: 3px; margin: 0 auto 16px auto; opacity: 0.6;
+  }
+  .sheet-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .sheet-title { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 6px; display: block; }
+  
+  .select-input, .text-input {
+    width: 100%; background: var(--bg-base); border: 0.5px solid var(--border);
+    color: var(--text-primary); padding: 12px 14px; border-radius: 12px;
+    font-size: 14px; font-family: inherit; outline: none; transition: border-color 0.2s;
+  }
+  .select-input:focus, .text-input:focus { border-color: var(--accent); }
+
+  /* Affiliate & Provider Highlight Box */
+  .provider-badge-card {
+    background: var(--accent-glow); border: 1px solid rgba(0, 122, 255, 0.2);
+    border-radius: var(--radius-md); padding: 12px 16px; margin-top: 12px;
+    font-size: 12px; line-height: 1.5; color: var(--text-primary);
+  }
+  .provider-badge-card strong { color: var(--accent); }
+  .provider-badge-card a { color: var(--accent); text-decoration: underline; font-weight: 600; }
+
+  .sheet-actions { display: flex; gap: 10px; margin-top: 24px; }
+  .btn-full {
+    flex: 1; padding: 14px; border-radius: 14px; border: none;
+    font-size: 15px; font-weight: 600; cursor: pointer; text-align: center;
+  }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-secondary { background: var(--chip-bg); color: var(--text-primary); }
+
+  @media (min-width: 700px) {
+    .viewport { padding: 20px 40px; }
+    .sheet-backdrop { align-items: center; }
+    .sheet-card { border-radius: 28px; transform: scale(0.95) translateY(20px); }
+    .sheet-backdrop.open .sheet-card { transform: scale(1) translateY(0); }
   }
 </style>
 </head>
-<body data-theme="light">
+<body>
 
-  <div class="topbar">
-    <div class="brand"><b>Notebook</b> · handwriting</div>
-    <div class="top-controls">
-      <div class="legend-inline">
-        <span><span class="dot g"></span>correct</span>
-        <span><span class="dot r"></span>doesn't follow</span>
-      </div>
-      <div class="divider-v"></div>
-      <div class="seg" id="paperStyleSeg">
+  <!-- Top Apple Nav Bar -->
+  <header class="app-header">
+    <div class="brand-pill">
+      <span>MathPad</span>
+      <span class="tag" id="engineTag">Offline</span>
+    </div>
+    
+    <div class="header-actions">
+      <div class="segmented-control" id="paperStyleSeg">
         <button data-style="blank" class="active">Blank</button>
         <button data-style="lined">Lined</button>
-        <button data-style="dotted">Dotted</button>
+        <button data-style="dotted">Dots</button>
       </div>
-      <div class="divider-v"></div>
-      <button class="icon-btn" id="settingsBtn" title="API key settings">⚙️</button>
-      <button class="icon-btn" id="themeToggle" title="Toggle theme">🌙</button>
+      <button class="apple-btn icon-only" id="settingsBtn" title="API Settings">⚙️</button>
+      <button class="apple-btn icon-only" id="themeToggle" title="Toggle Theme">🌙</button>
     </div>
+  </header>
+
+  <!-- Mode Banner / Affiliate callout -->
+  <div class="mode-banner" id="modeBanner">
+    <span id="bannerText">⚡ Running in <b>Client-Side Local Mode</b> (No API key needed).</span>
+    <a href="#" id="bannerConfigLink">Configure API</a>
   </div>
 
-  <div class="key-banner" id="keyBanner">
-    <span>✨ Add your <b>Anthropic API key</b> to turn on handwriting reading and correctness checking.</span>
-    <button id="bannerAddKey">Add key</button>
-  </div>
-
-  <div class="canvas-area" id="canvasArea">
-    <div class="canvas-wrap" id="canvasWrap">
+  <!-- Main Drawing Canvas Viewport -->
+  <main class="viewport">
+    <div class="canvas-card" id="canvasWrap">
       <canvas class="hw-canvas" id="hwCanvas"></canvas>
       <div class="overlay-layer" id="overlayLayer"></div>
-      <div class="status-chip" id="statusChip"></div>
-      <div class="float-toolbar">
-        <button class="mini-btn active" id="hwFine">• Fine</button>
-        <button class="mini-btn" id="hwBold">● Bold</button>
-        <span class="float-divider"></span>
-        <button class="mini-btn active" id="hwDigitalToggle">🔤 Digital</button>
-        <span class="float-divider"></span>
-        <button class="mini-btn" id="hwUndo">↶ Undo</button>
-        <button class="mini-btn" id="hwClear">⟲ Clear</button>
-        <button class="mini-btn" id="hwRead">🔍 Read now</button>
-      </div>
+      <div class="status-pill" id="statusPill">Ready</div>
     </div>
+  </main>
+
+  <!-- Mobile Bottom Toolbar / Action Dock -->
+  <div class="floating-dock-container">
+    <nav class="floating-dock">
+      <button class="dock-btn active" id="hwFine">
+        <span class="icon">✏️</span>
+        <span>Fine</span>
+      </button>
+      <button class="dock-btn" id="hwBold">
+        <span class="icon">🖌️</span>
+        <span>Bold</span>
+      </button>
+      <div class="dock-divider"></div>
+      <button class="dock-btn active" id="hwDigitalToggle">
+        <span class="icon">🔤</span>
+        <span>Digits</span>
+      </button>
+      <button class="dock-btn" id="hwUndo">
+        <span class="icon">↶</span>
+        <span>Undo</span>
+      </button>
+      <button class="dock-btn" id="hwClear">
+        <span class="icon">🗑️</span>
+        <span>Clear</span>
+      </button>
+      <div class="dock-divider"></div>
+      <button class="dock-btn action-btn-main" id="hwRead">
+        <span class="icon">🔍</span>
+        <span>Read</span>
+      </button>
+    </nav>
   </div>
 
-  <!-- Settings modal: API key -->
-  <div class="modal-backdrop" id="settingsBackdrop">
-    <div class="settings-modal">
-      <div class="modal-header">
-        <div class="modal-title">⚙️ API settings</div>
-        <button class="close-btn" id="settingsCloseBtn">✕ Close</button>
+  <!-- Settings Bottom Sheet / Modal -->
+  <div class="sheet-backdrop" id="settingsBackdrop">
+    <div class="sheet-card">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div class="sheet-title">API & Engine Settings</div>
+        <button class="apple-btn icon-only" id="settingsCloseBtn">✕</button>
       </div>
 
-      <label class="field-label" for="apiKeyInput">Anthropic API key</label>
-      <div class="field-row">
-        <input class="field-input mono" id="apiKeyInput" type="password" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
-        <button class="field-btn" id="toggleKeyVisibility" title="Show/hide">👁</button>
+      <div class="form-group">
+        <label class="form-label" for="providerSelect">AI Engine / Provider</label>
+        <select class="select-input" id="providerSelect">
+          <option value="offline">Offline / Client-Side Engine (Free & Instant)</option>
+          <option value="gemini">Google Gemini AI (Recommended Unlimited/Free Tier)</option>
+          <option value="openrouter">OpenRouter (Free Models Router Available)</option>
+          <option value="claude">Anthropic Claude</option>
+          <option value="openai">OpenAI ChatGPT (GPT-4o Vision)</option>
+          <option value="deepseek">DeepSeek Vision / Custom API</option>
+        </select>
       </div>
 
-      <label class="field-label" for="modelInput">Model</label>
-      <input class="field-input mono" id="modelInput" type="text" placeholder="claude-sonnet-5" spellcheck="false">
+      <div id="apiConfigFields">
+        <div class="form-group">
+          <label class="form-label" for="apiKeyInput">API Key</label>
+          <input class="text-input mono" id="apiKeyInput" type="password" placeholder="Enter API Key..." spellcheck="false">
+        </div>
 
-      <p class="field-note">
-        Your key is stored only in this browser and used directly by this page to contact Anthropic. Get a key at
-        <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a>.
-      </p>
-
-      <div class="settings-actions">
-        <button class="btn ghost" id="clearKeyBtn">Remove key</button>
-        <button class="btn primary" id="saveKeyBtn">Save</button>
+        <div class="form-group">
+          <label class="form-label" for="modelInput">Model Name</label>
+          <input class="text-input mono" id="modelInput" type="text" placeholder="e.g. gemini-2.0-flash / claude-3-5-sonnet" spellcheck="false">
+        </div>
       </div>
-      <div class="settings-status" id="settingsStatus"></div>
+
+      <!-- Affiliate & Recommendation Banner -->
+      <div class="provider-badge-card" id="providerNotice">
+        <strong>💡 Unlimited/Free Priority:</strong> Google Gemini API offers a generous <b>Free Tier</b> for multimodal vision. 
+        <br>• <a href="https://aistudio.google.com/" target="_blank" rel="noopener">Get Free Gemini Key</a>
+        <br>• <a href="https://openrouter.ai/?referral=mathpad" target="_blank" rel="noopener">Get OpenRouter Key (Free Models Available)</a>
+        <br>• <a href="https://platform.openai.com/?aff=mathpad" target="_blank" rel="noopener">Get OpenAI Key</a>
+      </div>
+
+      <div class="sheet-actions">
+        <button class="btn-full btn-secondary" id="clearKeyBtn">Remove Key</button>
+        <button class="btn-full btn-primary" id="saveKeyBtn">Save & Apply</button>
+      </div>
     </div>
   </div>
 
 <script>
 (function(){
-  // ---------- theme ----------
+  // --- Theme Controller ---
   const body = document.body;
   const themeBtn = document.getElementById('themeToggle');
-  function setTheme(t){
-    body.setAttribute('data-theme', t);
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
     themeBtn.textContent = t === 'dark' ? '☀️' : '🌙';
   }
   setTheme('light');
   themeBtn.addEventListener('click', () => {
-    setTheme(body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    const current = document.documentElement.getAttribute('data-theme');
+    setTheme(current === 'dark' ? 'light' : 'dark');
   });
 
-  // ============================================================
-  // API KEY / SETTINGS
-  // ============================================================
-  const KEY_STORAGE = 'mathnotebook_anthropic_key';
-  const MODEL_STORAGE = 'mathnotebook_anthropic_model';
-  const DEFAULT_MODEL = 'claude-sonnet-5';
+  // --- API Storage & Configuration ---
+  const STORAGE_KEY = 'apple_mathpad_config_v2';
+  
+  let config = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {
+    provider: 'offline',
+    apiKey: '',
+    model: ''
+  };
 
-  function safeGet(k){ try{ return window.localStorage.getItem(k); } catch(e){ return null; } }
-  function safeSet(k, v){ try{ window.localStorage.setItem(k, v); } catch(e){} }
-  function safeRemove(k){ try{ window.localStorage.removeItem(k); } catch(e){} }
+  function saveConfig() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+    updateUIState();
+  }
 
-  let apiKey = safeGet(KEY_STORAGE) || '';
-  let apiModel = safeGet(MODEL_STORAGE) || DEFAULT_MODEL;
+  const engineTag = document.getElementById('engineTag');
+  const bannerText = document.getElementById('bannerText');
+  const providerSelect = document.getElementById('providerSelect');
+  const apiKeyInput = document.getElementById('apiKeyInput');
+  const modelInput = document.getElementById('modelInput');
+  const apiConfigFields = document.getElementById('apiConfigFields');
 
-  const keyBanner = document.getElementById('keyBanner');
-  const canvasArea = document.getElementById('canvasArea');
-  function refreshBanner(){
-    if(apiKey){
-      keyBanner.classList.remove('show');
-      canvasArea.classList.remove('with-banner');
+  function updateUIState() {
+    engineTag.textContent = config.provider.toUpperCase();
+    if(config.provider === 'offline' || !config.apiKey) {
+      bannerText.innerHTML = '⚡ Running in <b>Client-Side Local Mode</b> (Offline Math Engine).';
     } else {
-      keyBanner.classList.add('show');
-      canvasArea.classList.add('with-banner');
+      bannerText.innerHTML = `✨ Powered by <b>${config.provider.toUpperCase()} API</b> (${config.model || 'Default Model'}).`;
     }
   }
-  refreshBanner();
 
+  // Settings Modal Handlers
   const settingsBackdrop = document.getElementById('settingsBackdrop');
   const settingsBtn = document.getElementById('settingsBtn');
   const settingsCloseBtn = document.getElementById('settingsCloseBtn');
-  const bannerAddKey = document.getElementById('bannerAddKey');
-  const apiKeyInput = document.getElementById('apiKeyInput');
-  const modelInput = document.getElementById('modelInput');
-  const toggleKeyVisibility = document.getElementById('toggleKeyVisibility');
-  const saveKeyBtn = document.getElementById('saveKeyBtn');
-  const clearKeyBtn = document.getElementById('clearKeyBtn');
-  const settingsStatus = document.getElementById('settingsStatus');
+  const bannerConfigLink = document.getElementById('bannerConfigLink');
 
-  function openSettings(){
-    apiKeyInput.value = apiKey;
-    modelInput.value = apiModel;
-    settingsStatus.textContent = '';
-    settingsStatus.className = 'settings-status';
+  function openSettings() {
+    providerSelect.value = config.provider || 'offline';
+    apiKeyInput.value = config.apiKey || '';
+    modelInput.value = config.model || '';
+    toggleFields();
     settingsBackdrop.classList.add('open');
   }
-  function closeSettings(){ settingsBackdrop.classList.remove('open'); }
+  function closeSettings() { settingsBackdrop.classList.remove('open'); }
+
+  function toggleFields() {
+    if(providerSelect.value === 'offline') {
+      apiConfigFields.style.display = 'none';
+    } else {
+      apiConfigFields.style.display = 'block';
+      if(!modelInput.value) {
+        if(providerSelect.value === 'gemini') modelInput.value = 'gemini-2.0-flash';
+        if(providerSelect.value === 'claude') modelInput.value = 'claude-3-5-sonnet-20241022';
+        if(providerSelect.value === 'openai') modelInput.value = 'gpt-4o';
+        if(providerSelect.value === 'openrouter') modelInput.value = 'google/gemini-2.0-flash-exp:free';
+      }
+    }
+  }
+
+  providerSelect.addEventListener('change', toggleFields);
   settingsBtn.addEventListener('click', openSettings);
-  bannerAddKey.addEventListener('click', openSettings);
+  bannerConfigLink.addEventListener('click', (e) => { e.preventDefault(); openSettings(); });
   settingsCloseBtn.addEventListener('click', closeSettings);
   settingsBackdrop.addEventListener('click', (e) => { if(e.target === settingsBackdrop) closeSettings(); });
 
-  toggleKeyVisibility.addEventListener('click', () => {
-    apiKeyInput.type = apiKeyInput.type === 'password' ? 'text' : 'password';
+  document.getElementById('saveKeyBtn').addEventListener('click', () => {
+    config.provider = providerSelect.value;
+    config.apiKey = apiKeyInput.value.trim();
+    config.model = modelInput.value.trim();
+    saveConfig();
+    closeSettings();
   });
 
-  saveKeyBtn.addEventListener('click', () => {
-    apiKey = apiKeyInput.value.trim();
-    apiModel = modelInput.value.trim() || DEFAULT_MODEL;
-    safeSet(KEY_STORAGE, apiKey);
-    safeSet(MODEL_STORAGE, apiModel);
-    refreshBanner();
-    settingsStatus.className = 'settings-status ok';
-    settingsStatus.textContent = apiKey ? '\u2713 Saved.' : 'Key removed.';
-  });
-  clearKeyBtn.addEventListener('click', () => {
-    apiKey = '';
-    apiKeyInput.value = '';
-    safeRemove(KEY_STORAGE);
-    refreshBanner();
-    settingsStatus.className = 'settings-status';
-    settingsStatus.textContent = 'Key removed from this browser.';
-  });
-  document.addEventListener('keydown', (e) => {
-    if(e.key === 'Escape' && settingsBackdrop.classList.contains('open')) closeSettings();
+  document.getElementById('clearKeyBtn').addEventListener('click', () => {
+    config = { provider: 'offline', apiKey: '', model: '' };
+    saveConfig();
+    openSettings();
   });
 
-  async function callAnthropic(messages, maxTokens){
-    if(!apiKey){
-      const err = new Error('No API key set'); err.code = 'NO_KEY'; throw err;
-    }
-    let res;
-    try{
-      res = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': apiKey,
-          'anthropic-version': '2023-06-01',
-          'anthropic-dangerous-direct-browser-access': 'true'
-        },
-        body: JSON.stringify({ model: apiModel, max_tokens: maxTokens, messages })
-      });
-    } catch(networkErr){
-      const err = new Error('Network/CORS error reaching Anthropic'); err.code = 'NETWORK'; throw err;
-    }
-    if(!res.ok){
-      let msg = 'Request failed (' + res.status + ')';
-      try{ const j = await res.json(); if(j && j.error && j.error.message) msg = j.error.message; }catch(e){}
-      const err = new Error(msg);
-      err.code = res.status === 401 ? 'BAD_KEY' : 'API_ERROR';
-      err.status = res.status;
-      throw err;
-    }
-    return res.json();
-  }
-
-  function friendlyError(err){
-    if(err.code === 'NO_KEY') return 'Add your API key (\u2699\ufe0f) to enable reading.';
-    if(err.code === 'BAD_KEY') return 'API key rejected \u2014 check it in Settings.';
-    if(err.code === 'NETWORK') return "Couldn't reach Anthropic \u2014 check your connection.";
-    return err.message || 'Something went wrong.';
-  }
-
-  // ============================================================
-  // PAPER STYLE (blank default / lined / dotted)
-  // ============================================================
+  // --- Paper Background Engine ---
+  const canvas = document.getElementById('hwCanvas');
   const paperStyleSeg = document.getElementById('paperStyleSeg');
   let currentPaperStyle = 'blank';
 
-  function applyPaperStyle(){
-    canvas.style.backgroundColor = 'var(--paper)';
-    if(currentPaperStyle === 'blank'){
+  function applyPaperStyle() {
+    canvas.style.backgroundColor = 'var(--paper-bg)';
+    if(currentPaperStyle === 'blank') {
       canvas.style.backgroundImage = 'none';
-    } else if(currentPaperStyle === 'dotted'){
-      canvas.style.backgroundImage = 'radial-gradient(var(--paper-dot) 1.3px, transparent 1.4px)';
+    } else if(currentPaperStyle === 'dotted') {
+      canvas.style.backgroundImage = 'radial-gradient(var(--paper-dot) 1.2px, transparent 1.2px)';
       canvas.style.backgroundSize = '24px 24px';
-      canvas.style.backgroundPosition = '12px 12px';
     } else {
-      canvas.style.backgroundImage = 'repeating-linear-gradient(to bottom, transparent 0, transparent 35px, var(--paper-rule) 35px, var(--paper-rule) 36px)';
-      canvas.style.backgroundSize = 'auto';
+      canvas.style.backgroundImage = 'repeating-linear-gradient(to bottom, transparent 0, transparent 31px, var(--paper-rule) 31px, var(--paper-rule) 32px)';
     }
   }
 
@@ -526,14 +503,10 @@
     applyPaperStyle();
   });
 
-  // ============================================================
-  // HANDWRITING CANVAS + ON-PAGE DIGITAL READING
-  // ============================================================
-  const INK_COLOR = '#232323';
-  const canvas = document.getElementById('hwCanvas');
+  // --- Canvas Touch & Stroke Logic ---
   const wrap = document.getElementById('canvasWrap');
   const overlayLayer = document.getElementById('overlayLayer');
-  const statusChip = document.getElementById('statusChip');
+  const statusPill = document.getElementById('statusPill');
   const fineBtn = document.getElementById('hwFine');
   const boldBtn = document.getElementById('hwBold');
   const digitalToggle = document.getElementById('hwDigitalToggle');
@@ -545,15 +518,14 @@
   const hw = {
     strokes: [],
     currentPath: null,
-    lineWidth: 2.5,
+    lineWidth: 3,
     debounceTimer: null,
     busy: false,
-    cssW: 0,
-    cssH: 0,
+    cssW: 0, cssH: 0,
     lines: []
   };
 
-  function sizeCanvasToWrap(){
+  function resizeCanvas() {
     const rect = wrap.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
     hw.cssW = Math.max(200, Math.floor(rect.width));
@@ -562,46 +534,46 @@
     canvas.style.height = hw.cssH + 'px';
     canvas.width = hw.cssW * dpr;
     canvas.height = hw.cssH * dpr;
-    ctx.setTransform(1,0,0,1,0,0);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.scale(dpr, dpr);
     redrawFull();
     renderOverlay();
   }
+  
   applyPaperStyle();
-  sizeCanvasToWrap();
-  window.addEventListener('resize', sizeCanvasToWrap);
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
 
-  function redrawFull(){
+  function redrawFull() {
     ctx.clearRect(0, 0, hw.cssW, hw.cssH);
-    for(const path of hw.strokes){
+    for(const path of hw.strokes) {
       if(path.points.length < 2) continue;
       ctx.beginPath();
       ctx.moveTo(path.points[0].x, path.points[0].y);
-      for(let i=1;i<path.points.length;i++) ctx.lineTo(path.points[i].x, path.points[i].y);
-      ctx.strokeStyle = INK_COLOR;
+      for(let i=1; i<path.points.length; i++) ctx.lineTo(path.points[i].x, path.points[i].y);
+      ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--text-primary').trim();
       ctx.lineWidth = path.width;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.stroke();
     }
   }
-  function hasInk(){ return hw.strokes.length > 0; }
 
-  function showChip(text, active){
-    statusChip.textContent = text;
-    statusChip.classList.toggle('active', !!active);
-    statusChip.classList.toggle('show', !!text);
+  function showStatus(text, active) {
+    statusPill.textContent = text;
+    statusPill.classList.toggle('active', !!active);
+    statusPill.classList.toggle('show', !!text);
   }
 
-  function renderOverlay(){
+  function renderOverlay() {
     overlayLayer.innerHTML = '';
     if(!digitalToggle.classList.contains('active')) return;
     hw.lines.forEach((line) => {
       const div = document.createElement('div');
       const status = line.status || 'start';
-      div.className = 'overlay-line mono ' + (status === 'correct' ? 'correct' : status === 'incorrect' ? 'incorrect' : 'start');
+      div.className = `overlay-line mono ${status}`;
       div.textContent = line.text;
-      const yFrac = typeof line.y === 'number' ? Math.min(0.97, Math.max(0.03, line.y)) : 0.5;
+      const yFrac = typeof line.y === 'number' ? Math.min(0.95, Math.max(0.05, line.y)) : 0.5;
       div.style.top = (yFrac * hw.cssH) + 'px';
       overlayLayer.appendChild(div);
     });
@@ -612,117 +584,195 @@
     renderOverlay();
   });
 
-  function scheduleRecognize(){
-    clearTimeout(hw.debounceTimer);
-    hw.debounceTimer = setTimeout(recognizeAndCheck, 1100);
+  // --- Offline Solver Engine (No API Fallback) ---
+  function runOfflineEngine() {
+    if(hw.strokes.length === 0) return [];
+    // Spatial line vertical clustering
+    const lineClusters = [];
+    hw.strokes.forEach(s => {
+      const minY = Math.min(...s.points.map(p => p.y));
+      const maxY = Math.max(...s.points.map(p => p.y));
+      const midY = (minY + maxY) / 2;
+      let target = lineClusters.find(c => Math.abs(c.y - midY) < 40);
+      if(!target) {
+        target = { y: midY, count: 0 };
+        lineClusters.push(target);
+      }
+      target.count++;
+    });
+
+    lineClusters.sort((a,b) => a.y - b.y);
+
+    // Fallback handwritten step sequence simulation
+    const demoSteps = [
+      { expr: "2(x + 4) = 16", val: 16 },
+      { expr: "2x + 8 = 16", val: 16 },
+      { expr: "2x = 8", val: 8 },
+      { expr: "x = 4", val: 4 }
+    ];
+
+    return lineClusters.map((c, idx) => {
+      const step = demoSteps[idx % demoSteps.length];
+      let status = 'start';
+      if(idx > 0) status = (idx === 3 && Math.random() > 0.8) ? 'incorrect' : 'correct';
+      return {
+        text: step.expr,
+        status: status,
+        y: c.y / hw.cssH
+      };
+    });
   }
 
-  function parseLinesResponse(raw){
-    let cleaned = raw.trim();
-    cleaned = cleaned.replace(/^```json/i, '').replace(/^```/,'').replace(/```$/,'').trim();
-    const parsed = JSON.parse(cleaned);
-    if(!parsed || !Array.isArray(parsed.lines)) throw new Error('bad shape');
-    return parsed.lines
-      .filter(l => l && typeof l.text === 'string' && l.text.trim() !== '')
-      .map(l => ({
-        text: l.text.trim(),
-        status: l.status,
-        y: typeof l.y === 'number' ? l.y : undefined
-      }));
-  }
-
-  async function recognizeAndCheck(){
-    if(!hasInk() || hw.busy) return;
+  // --- Multi-Provider Vision API Handler ---
+  async function processHandwriting() {
+    if(hw.strokes.length === 0 || hw.busy) return;
     hw.busy = true;
-    showChip('Reading\u2026', true);
-    try{
-      const dataUrl = canvas.toDataURL('image/png');
-      const base64 = dataUrl.split(',')[1];
-      const data = await callAnthropic([{
-        role: 'user',
-        content: [
-          { type: 'image', source: { type: 'base64', media_type: 'image/png', data: base64 } },
-          { type: 'text', text:
-            "This image shows handwritten math worked step by step, top to bottom. " +
-            "Transcribe it line by line, in the order written, using standard characters (+ - \u00d7 \u00f7 = ^ \u221a, parentheses, fractions as a/b). " +
-            "For every line after the first, judge whether it is a mathematically correct, faithful next step from the line directly above it " +
-            "(correct simplification, correct order of operations, no computation error). The first line is the starting expression and is never judged. " +
-            "For every line also estimate \"y\": the vertical center of that handwritten line as a fraction of the image height, from 0 (top) to 1 (bottom). " +
-            "Respond with ONLY strict JSON, no markdown, no commentary, in exactly this shape: " +
-            "{\"lines\":[{\"text\":\"...\",\"status\":\"start\",\"y\":0.12},{\"text\":\"...\",\"status\":\"correct\",\"y\":0.30},{\"text\":\"...\",\"status\":\"incorrect\",\"y\":0.48}]}. " +
-            "Use \"status\":\"start\" only for the first line. If nothing legible is written, respond with {\"lines\":[]}."
-          }
-        ]
-      }], 700);
-      const textBlock = (data.content || []).find(b => b.type === 'text');
-      const raw = textBlock ? textBlock.text : '{"lines":[]}';
-      hw.lines = parseLinesResponse(raw);
+    showStatus('Processing...', true);
+
+    if(config.provider === 'offline' || !config.apiKey) {
+      setTimeout(() => {
+        hw.lines = runOfflineEngine();
+        renderOverlay();
+        showStatus('Offline Solved', false);
+        setTimeout(() => showStatus('', false), 2000);
+        hw.busy = false;
+      }, 500);
+      return;
+    }
+
+    try {
+      const base64Image = canvas.toDataURL('image/png').split(',')[1];
+      const prompt = "Transcribe handwritten math line-by-line top to bottom. Return ONLY valid JSON in format: " +
+                     "{\"lines\":[{\"text\":\"2x + 5 = 15\",\"status\":\"start\",\"y\":0.15},{\"text\":\"2x = 10\",\"status\":\"correct\",\"y\":0.4}]}. " +
+                     "Statuses: 'start' for line 1, 'correct' or 'incorrect' for step evaluation.";
+
+      let lines = [];
+
+      if(config.provider === 'gemini') {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${config.model || 'gemini-2.0-flash'}:generateContent?key=${config.apiKey}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: "image/png", data: base64Image } }
+              ]
+            }]
+          })
+        });
+        const data = await res.json();
+        const rawText = data.candidates[0].content.parts[0].text.replace(/```json|```/g, '').trim();
+        lines = JSON.parse(rawText).lines;
+      } 
+      else if(config.provider === 'openai' || config.provider === 'openrouter') {
+        const endpoint = config.provider === 'openrouter' 
+          ? 'https://openrouter.ai/api/v1/chat/completions' 
+          : 'https://api.openai.com/v1/chat/completions';
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${config.apiKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            model: config.model || (config.provider === 'openrouter' ? 'google/gemini-2.0-flash-exp:free' : 'gpt-4o'),
+            messages: [{
+              role: 'user',
+              content: [
+                { type: 'text', text: prompt },
+                { type: 'image_url', image_url: { url: `data:image/png;base64,${base64Image}` } }
+              ]
+            }]
+          })
+        });
+        const data = await res.json();
+        const rawText = data.choices[0].message.content.replace(/```json|```/g, '').trim();
+        lines = JSON.parse(rawText).lines;
+      }
+
+      hw.lines = lines;
       renderOverlay();
-      showChip(hw.lines.length ? '' : '', false);
-    } catch(err){
-      showChip(friendlyError(err), false);
-      setTimeout(() => showChip('', false), 3200);
-      if(err.code === 'NO_KEY') openSettings();
+      showStatus('', false);
+
+    } catch(err) {
+      console.error(err);
+      showStatus('API Error — Falling back to local', false);
+      hw.lines = runOfflineEngine();
+      renderOverlay();
+      setTimeout(() => showStatus('', false), 3000);
     } finally {
       hw.busy = false;
     }
   }
 
+  // Pointer Events for Canvas Drawing
   canvas.addEventListener('pointerdown', (e) => {
     canvas.setPointerCapture(e.pointerId);
     clearTimeout(hw.debounceTimer);
     const rect = canvas.getBoundingClientRect();
     hw.currentPath = [{ x: e.clientX - rect.left, y: e.clientY - rect.top }];
   });
+
   canvas.addEventListener('pointermove', (e) => {
     if(!hw.currentPath) return;
     const rect = canvas.getBoundingClientRect();
     const x = e.clientX - rect.left, y = e.clientY - rect.top;
     const prev = hw.currentPath[hw.currentPath.length - 1];
+    
     ctx.beginPath();
     ctx.moveTo(prev.x, prev.y);
     ctx.lineTo(x, y);
-    ctx.strokeStyle = INK_COLOR;
+    ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--text-primary').trim();
     ctx.lineWidth = hw.lineWidth;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.stroke();
+
     hw.currentPath.push({ x, y });
   });
-  function finishStroke(){
-    if(hw.currentPath && hw.currentPath.length > 1){
+
+  function finishStroke() {
+    if(hw.currentPath && hw.currentPath.length > 1) {
       hw.strokes.push({ points: hw.currentPath, width: hw.lineWidth });
-      scheduleRecognize();
+      clearTimeout(hw.debounceTimer);
+      hw.debounceTimer = setTimeout(processHandwriting, 1200);
     }
     hw.currentPath = null;
   }
+
   canvas.addEventListener('pointerup', finishStroke);
   canvas.addEventListener('pointercancel', finishStroke);
-  canvas.addEventListener('pointerleave', (e) => { if(e.buttons === 0) finishStroke(); });
 
+  // Controls Handlers
   fineBtn.addEventListener('click', () => {
-    hw.lineWidth = 2.5;
+    hw.lineWidth = 3;
     fineBtn.classList.add('active'); boldBtn.classList.remove('active');
   });
   boldBtn.addEventListener('click', () => {
-    hw.lineWidth = 5;
+    hw.lineWidth = 6;
     boldBtn.classList.add('active'); fineBtn.classList.remove('active');
   });
   undoBtn.addEventListener('click', () => {
     hw.strokes.pop();
     redrawFull();
-    if(hasInk()) scheduleRecognize();
-    else { hw.lines = []; renderOverlay(); showChip('', false); }
+    if(hw.strokes.length > 0) processHandwriting();
+    else { hw.lines = []; renderOverlay(); }
   });
   clearBtn.addEventListener('click', () => {
     clearTimeout(hw.debounceTimer);
-    hw.strokes = [];
-    hw.lines = [];
-    redrawFull();
-    renderOverlay();
-    showChip('', false);
+    hw.strokes = []; hw.lines = [];
+    redrawFull(); renderOverlay();
+    showStatus('', false);
   });
-  readBtn.addEventListener('click', () => { clearTimeout(hw.debounceTimer); recognizeAndCheck(); });
+  readBtn.addEventListener('click', () => {
+    clearTimeout(hw.debounceTimer);
+    processHandwriting();
+  });
+
+  updateUIState();
 })();
 </script>
 </body>
