@@ -3,34 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Notebook — Math Steps</title>
+<title>Math Handwriting Pad</title>
 <style>
   :root{
     --bg: #fbfbfa;
     --bg-panel: #ffffff;
     --text: #2b2b28;
     --text-dim: #8b8a85;
-    --line: #e7e5e1;
-    --rule: #e3e1dc;
+    --line: #eeece7;
     --accent: #b3491f;
     --accent-soft: #f1e4dc;
-    --border-strong: #3a3835;
-    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.05);
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 10px 28px rgba(0,0,0,0.07);
     --divider: #ece9e4;
     --correct: #1a7f37;
     --incorrect: #d1242f;
+    --paper: #fdfcf9;
+    --paper-rule: #e7e2d8;
+    --paper-dot: #d7d1c4;
   }
   [data-theme="dark"]{
-    --bg: #1e1e1c;
+    --bg: #1c1c1a;
     --bg-panel: #242422;
-    --text: #e9e7e2;
-    --text-dim: #8a8883;
-    --line: #2d2d2a;
-    --rule: #333330;
+    --text: #eae8e3;
+    --text-dim: #8f8d87;
+    --line: #2c2c29;
     --accent: #e0895a;
     --accent-soft: #3a2c22;
-    --border-strong: #cfccc5;
-    --shadow: 0 1px 3px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.25);
+    --shadow: 0 1px 3px rgba(0,0,0,0.35), 0 10px 28px rgba(0,0,0,0.3);
     --divider: #2a2a27;
     --correct: #4cba6a;
     --incorrect: #f0665f;
@@ -38,7 +37,7 @@
 
   *{ box-sizing: border-box; }
   html,body{
-    margin:0; padding:0; height:100%;
+    margin:0; padding:0; height:100%; overflow:hidden;
     background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
@@ -48,138 +47,180 @@
 
   /* ---------- topbar ---------- */
   .topbar{
-    height: 52px;
+    height: 56px;
     display:flex;
     align-items:center;
     justify-content: space-between;
     padding: 0 18px;
     border-bottom: 1px solid var(--divider);
     background: var(--bg);
-    position: sticky; top:0; z-index: 50;
+    gap: 14px;
   }
   .brand{
     font-size: 13px;
-    letter-spacing: .04em;
+    letter-spacing: .03em;
     color: var(--text-dim);
     font-weight: 600;
-    text-transform: uppercase;
+    white-space: nowrap;
   }
-  .brand span{ color: var(--text); }
-  .toolbar{ display:flex; align-items:center; gap: 8px; flex-wrap: wrap; }
-  .btn{
+  .brand b{ color: var(--text); font-weight: 700; }
+  .top-controls{ display:flex; align-items:center; gap: 10px; flex-wrap: wrap; justify-content:flex-end; }
+  .legend-inline{ display:flex; align-items:center; gap: 10px; font-size: 11px; color: var(--text-dim); white-space:nowrap; }
+  .legend-inline .dot{ width:7px; height:7px; border-radius:50%; display:inline-block; margin-right:4px; }
+  .legend-inline .g{ background: var(--correct); }
+  .legend-inline .r{ background: var(--incorrect); }
+  .divider-v{ width:1px; height:22px; background: var(--divider); }
+
+  .seg{
+    display:flex; background: var(--line); border-radius: 9px; padding: 3px; gap: 2px;
+  }
+  .seg button{
+    border:none; background: transparent; color: var(--text-dim);
+    font-size: 12.5px; padding: 6px 11px; border-radius: 7px; cursor: pointer;
+  }
+  .seg button.active{ background: var(--bg-panel); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+  .icon-btn{
     border: 1px solid var(--divider);
     background: var(--bg-panel);
     color: var(--text);
-    font-size: 13px;
-    padding: 7px 12px;
-    border-radius: 7px;
+    width: 34px; height: 34px;
+    border-radius: 8px;
     cursor: pointer;
-    display: flex; align-items: center; gap: 6px;
-    transition: border-color .15s ease, background .15s ease;
-    white-space: nowrap;
-  }
-  .btn:hover{ border-color: var(--accent); }
-  .btn:active{ transform: translateY(1px); }
-  .btn.icon{ padding: 7px 9px; }
-  .btn.ghost{ border-color: transparent; background: transparent; }
-  .btn.ghost:hover{ background: var(--line); }
-  .btn.small{ font-size: 12px; padding: 6px 10px; }
-
-  /* ---------- page / steps ---------- */
-  .page-wrap{
-    height: calc(100vh - 52px);
-    overflow-y: auto;
-    display: flex;
-    justify-content: center;
-  }
-  .page{
-    width: 100%;
-    max-width: 760px;
-    padding: 40px 28px 120px 28px;
-  }
-  .steps-hint{
-    font-size: 12px;
-    color: var(--text-dim);
-    margin: 0 0 18px 2px;
-  }
-  .steps-hint b{ color: var(--text); }
-  .legend{
-    display:flex; gap: 14px; align-items:center;
-    font-size: 11.5px; color: var(--text-dim);
-    margin-bottom: 14px;
-  }
-  .legend-item{ display:flex; align-items:center; gap: 5px; }
-  .legend-dot{ width: 8px; height: 8px; border-radius: 50%; }
-  .legend-dot.g{ background: var(--correct); }
-  .legend-dot.r{ background: var(--incorrect); }
-
-  .steps-list{
-    background-image: repeating-linear-gradient(
-      to bottom,
-      transparent 0,
-      transparent 43px,
-      var(--rule) 43px,
-      var(--rule) 44px
-    );
-  }
-  .step-row{
-    display: flex;
-    align-items: center;
-    height: 44px;
-    gap: 8px;
-  }
-  .step-arrow{
-    font-size: 20px;
-    color: var(--text-dim);
-    flex: 0 0 auto;
-    width: 20px;
-    text-align: center;
-  }
-  .step-text{
-    flex: 1;
-    outline: none;
-    font-size: 21px;
-    line-height: 44px;
-    height: 44px;
-    color: var(--text);
-    white-space: pre;
-    overflow: hidden;
-  }
-  .step-row.first-row .step-text{ font-weight: 600; }
-  .step-text.correct{ color: var(--correct); }
-  .step-text.incorrect{ color: var(--incorrect); }
-  .step-text:empty::before{
-    content: attr(data-placeholder);
-    color: var(--text-dim);
-    opacity: .65;
-    font-weight: 400;
-  }
-  .step-status{
-    flex: 0 0 auto;
-    width: 20px;
-    text-align: center;
+    display:flex; align-items:center; justify-content:center;
     font-size: 15px;
   }
-  .step-status.correct{ color: var(--correct); }
-  .step-status.incorrect{ color: var(--incorrect); }
-  .step-status.checking{ color: var(--text-dim); }
-  .step-del{
-    flex: 0 0 auto;
-    width: 20px;
-    text-align: center;
-    font-size: 12px;
-    color: var(--text-dim);
-    opacity: 0;
-    cursor: pointer;
-    border: none;
-    background: none;
-    border-radius: 4px;
-  }
-  .step-row:hover .step-del{ opacity: 1; }
-  .step-del:hover{ color: var(--incorrect); background: var(--line); }
+  .icon-btn:hover{ border-color: var(--accent); }
 
-  /* ---------- handwriting fullscreen modal ---------- */
-  .hw-modal-backdrop{
+  /* ---------- key banner ---------- */
+  .key-banner{
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--text-dim);
+    background: var(--accent-soft);
+    padding: 8px 14px;
+    text-align: center;
+  }
+  .key-banner.show{ display: flex; flex-wrap: wrap; }
+  .key-banner b{ color: var(--text); }
+  .key-banner button{
+    border: 1px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  /* ---------- canvas page ---------- */
+  .canvas-area{
+    height: calc(100vh - 56px);
+    padding: 20px;
+    position: relative;
+  }
+  .canvas-area.with-banner{ height: calc(100vh - 56px - 36px); }
+
+  .canvas-wrap{
+    position: relative;
+    width: 100%; height: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--divider);
+  }
+  .hw-canvas{
+    display:block;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  /* digital reading overlay, sits on top of the canvas itself */
+  .overlay-layer{
+    position: absolute; inset: 0;
+    pointer-events: none;
+  }
+  .overlay-line{
+    position: absolute;
+    right: 16px;
+    max-width: 48%;
+    transform: translateY(-50%);
+    text-align: right;
+    font-size: 16px;
+    line-height: 1.3;
+    padding: 3px 9px;
+    border-radius: 7px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: rgba(255,255,255,0.88);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    transition: opacity .2s ease;
+  }
+  .overlay-line.start{ color: #57544c; font-weight: 600; background: rgba(255,255,255,0.7); }
+  .overlay-line.correct{ color: var(--correct); background: rgba(230,247,235,0.92); }
+  .overlay-line.incorrect{ color: var(--incorrect); background: rgba(253,232,231,0.92); }
+  .overlay-layer.hidden .overlay-line{ opacity: 0; }
+
+  .status-chip{
+    position: absolute;
+    left: 16px; top: 14px;
+    font-size: 11.5px;
+    color: var(--text-dim);
+    background: rgba(255,255,255,0.85);
+    padding: 4px 10px;
+    border-radius: 20px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    opacity: 0;
+    transition: opacity .2s ease;
+    pointer-events: none;
+  }
+  .status-chip.show{ opacity: 1; }
+  .status-chip.active{ color: var(--accent); }
+
+  .float-toolbar{
+    position: absolute;
+    left: 50%; bottom: 22px;
+    transform: translateX(-50%);
+    display:flex; align-items:center; gap: 4px;
+    background: rgba(255,255,255,0.9);
+    border: 1px solid rgba(0,0,0,0.06);
+    box-shadow: var(--shadow);
+    border-radius: 14px;
+    padding: 6px;
+    backdrop-filter: blur(6px);
+    z-index: 5;
+  }
+  [data-theme="dark"] .float-toolbar{
+    background: rgba(36,36,34,0.9);
+    border-color: rgba(255,255,255,0.08);
+  }
+  [data-theme="dark"] .status-chip{ background: rgba(36,36,34,0.85); }
+  [data-theme="dark"] .overlay-line{ background: rgba(36,36,34,0.88); }
+  [data-theme="dark"] .overlay-line.start{ color: #d8d5cd; background: rgba(36,36,34,0.7); }
+  [data-theme="dark"] .overlay-line.correct{ background: rgba(30,54,38,0.92); }
+  [data-theme="dark"] .overlay-line.incorrect{ background: rgba(58,32,31,0.92); }
+
+  .float-toolbar .mini-btn{
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 12.5px;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 9px;
+    cursor: pointer;
+    display:flex; align-items:center; gap: 5px;
+  }
+  .float-toolbar .mini-btn:hover{ background: var(--line); color: var(--text); }
+  .float-toolbar .mini-btn.active{ background: var(--accent-soft); color: var(--accent); }
+  .float-divider{ width:1px; height: 20px; background: var(--divider); margin: 0 2px; }
+
+  /* ---------- generic modal (settings) ---------- */
+  .modal-backdrop{
     position: fixed; inset: 0;
     background: rgba(20,18,15,0.5);
     backdrop-filter: blur(3px);
@@ -188,31 +229,23 @@
     z-index: 1000;
     padding: 24px;
   }
-  .hw-modal-backdrop.open{ display: flex; }
-  .hw-modal{
+  .modal-backdrop.open{ display: flex; }
+  .settings-modal{
     background: var(--bg-panel);
     border-radius: 16px;
     box-shadow: var(--shadow);
-    width: min(1040px, 96vw);
-    height: min(780px, 94vh);
-    display: flex;
-    flex-direction: column;
-    padding: 18px 22px 22px 22px;
+    width: min(460px, 94vw);
+    padding: 20px 22px 22px 22px;
     border: 1px solid var(--divider);
   }
-  .hw-modal-header{
+  .modal-header{
     display:flex; align-items:center; justify-content: space-between;
     padding-bottom: 12px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
     border-bottom: 1px solid var(--divider);
   }
-  .hw-modal-title{
-    font-size: 14px; font-weight: 600;
-    letter-spacing: .02em;
-    display:flex; align-items:center; gap: 8px;
-  }
-  .hw-modal-sub{ font-size: 11.5px; color: var(--text-dim); font-weight: 400; }
-  .hw-close-btn{
+  .modal-title{ font-size: 14px; font-weight: 700; display:flex; align-items:center; gap: 8px; }
+  .close-btn{
     border: 1px solid var(--divider);
     background: var(--bg-panel);
     color: var(--text);
@@ -220,129 +253,120 @@
     padding: 7px 13px;
     border-radius: 8px;
     cursor: pointer;
-    display:flex; align-items:center; gap:6px;
   }
-  .hw-close-btn:hover{ border-color: var(--accent); color: var(--accent); }
+  .close-btn:hover{ border-color: var(--accent); color: var(--accent); }
 
-  .hw-modal-body{ flex: 1; min-height: 0; display:flex; }
-  .hw-canvas-wrap{
-    position: relative;
-    width: 100%; height: 100%;
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: inset 0 0 0 1px var(--divider);
-  }
-  .hw-canvas{
-    display:block;
-    background:
-      repeating-linear-gradient(to bottom, transparent 0, transparent 33px, #e7e2d8 33px, #e7e2d8 34px),
-      #fdfcf9;
-    touch-action: none;
-    cursor: crosshair;
-  }
-  .hw-overlay{
-    position: absolute; inset: 0;
-    display:flex; align-items:center; justify-content:center;
-    pointer-events:none;
-    font-family: "SF Mono", Menlo, Consolas, ui-monospace, monospace;
-    font-size: 28px;
-    color: #b3491f;
-    opacity: 0.5;
-    padding: 16px;
-    text-align:center;
-    white-space: pre-wrap;
-  }
-  .hw-modal-footer{
-    display:flex; align-items:center; justify-content: space-between;
-    gap: 14px;
-    margin-top: 14px;
-    flex-wrap: wrap;
-  }
-  .hw-toolbar{ display:flex; align-items:center; gap: 6px; flex-wrap: wrap; }
-  .mini-btn{
+  .field-label{ font-size: 12px; color: var(--text-dim); margin: 14px 0 6px 0; display:block; }
+  .field-label:first-of-type{ margin-top: 0; }
+  .field-row{ display:flex; gap: 6px; }
+  .field-input{
+    flex: 1;
     border: 1px solid var(--divider);
-    background: transparent;
-    color: var(--text-dim);
-    font-size: 12px;
-    height: 26px;
-    padding: 0 9px;
-    border-radius: 6px;
-    cursor: pointer;
-    display:flex; align-items:center; justify-content:center;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    outline: none;
+    font-family: inherit;
   }
-  .mini-btn:hover{ background: var(--line); color: var(--text); }
-  .mini-btn.active{ background: var(--accent-soft); color: var(--accent); border-color: var(--accent-soft); }
-  .hw-overlay-toggle{
-    display:flex; align-items:center; gap: 5px;
-    font-size: 12px; color: var(--text-dim);
-    margin-left: 4px; cursor: pointer; user-select: none;
+  .field-input:focus{ border-color: var(--accent); }
+  .field-btn{
+    border: 1px solid var(--divider); background: transparent; color: var(--text-dim);
+    border-radius: 8px; width: 38px; cursor: pointer;
   }
-  .hw-overlay-toggle input{ accent-color: var(--accent); cursor: pointer; }
-  .hw-status{ font-size: 12px; color: var(--text-dim); flex: 1; min-width: 180px; }
-  .hw-status.reading{ color: var(--accent); }
+  .field-note{ font-size: 11.5px; color: var(--text-dim); margin-top: 10px; line-height: 1.5; }
+  .field-note a{ color: var(--accent); }
+  .settings-actions{ display:flex; justify-content: space-between; margin-top: 18px; gap: 8px; }
+  .btn{
+    border: 1px solid var(--divider); background: var(--bg-panel); color: var(--text);
+    font-size: 13px; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+  }
+  .btn:hover{ border-color: var(--accent); }
+  .btn.ghost{ border-color: transparent; }
+  .btn.ghost:hover{ background: var(--line); border-color: transparent; }
+  .btn.primary{ background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover{ opacity: .92; }
+  .settings-status{ font-size: 12px; margin-top: 10px; min-height: 16px; }
+  .settings-status.ok{ color: var(--correct); }
 
-  ::-webkit-scrollbar{ width: 10px; height: 10px; }
-  ::-webkit-scrollbar-thumb{ background: var(--divider); border-radius: 6px; }
-  ::-webkit-scrollbar-track{ background: transparent; }
-
-  @media (max-width: 860px){
-    .page{ padding: 28px 18px 100px 18px; }
-    .hw-modal{ padding: 14px; }
-    .hw-overlay{ font-size: 20px; }
+  @media (max-width: 700px){
+    .legend-inline{ display: none; }
+    .overlay-line{ max-width: 62%; font-size: 14px; }
   }
 </style>
 </head>
 <body data-theme="light">
 
   <div class="topbar">
-    <div class="brand">Notebook <span>· math steps</span></div>
-    <div class="toolbar">
-      <button class="btn" id="addHandwriting">✍️ Handwriting pad</button>
-      <button class="btn ghost" id="clearAll">Clear page</button>
-      <button class="btn icon" id="themeToggle" title="Toggle theme">🌙</button>
+    <div class="brand"><b>Notebook</b> · handwriting</div>
+    <div class="top-controls">
+      <div class="legend-inline">
+        <span><span class="dot g"></span>correct</span>
+        <span><span class="dot r"></span>doesn't follow</span>
+      </div>
+      <div class="divider-v"></div>
+      <div class="seg" id="paperStyleSeg">
+        <button data-style="blank" class="active">Blank</button>
+        <button data-style="lined">Lined</button>
+        <button data-style="dotted">Dotted</button>
+      </div>
+      <div class="divider-v"></div>
+      <button class="icon-btn" id="settingsBtn" title="API key settings">⚙️</button>
+      <button class="icon-btn" id="themeToggle" title="Toggle theme">🌙</button>
     </div>
   </div>
 
-  <div class="page-wrap">
-    <div class="page">
-      <p class="steps-hint">Write your expression, press <b>Enter</b> for the next step. Each new step is checked against the one before it.</p>
-      <div class="legend">
-        <div class="legend-item"><span class="legend-dot g"></span> correct step</div>
-        <div class="legend-item"><span class="legend-dot r"></span> doesn't follow</div>
+  <div class="key-banner" id="keyBanner">
+    <span>✨ Add your <b>Anthropic API key</b> to turn on handwriting reading and correctness checking.</span>
+    <button id="bannerAddKey">Add key</button>
+  </div>
+
+  <div class="canvas-area" id="canvasArea">
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas class="hw-canvas" id="hwCanvas"></canvas>
+      <div class="overlay-layer" id="overlayLayer"></div>
+      <div class="status-chip" id="statusChip"></div>
+      <div class="float-toolbar">
+        <button class="mini-btn active" id="hwFine">• Fine</button>
+        <button class="mini-btn" id="hwBold">● Bold</button>
+        <span class="float-divider"></span>
+        <button class="mini-btn active" id="hwDigitalToggle">🔤 Digital</button>
+        <span class="float-divider"></span>
+        <button class="mini-btn" id="hwUndo">↶ Undo</button>
+        <button class="mini-btn" id="hwClear">⟲ Clear</button>
+        <button class="mini-btn" id="hwRead">🔍 Read now</button>
       </div>
-      <div class="steps-list mono" id="stepsList"></div>
     </div>
   </div>
 
-  <!-- Handwriting pad: fullscreen modal -->
-  <div class="hw-modal-backdrop" id="hwBackdrop">
-    <div class="hw-modal">
-      <div class="hw-modal-header">
-        <div class="hw-modal-title">✍️ Handwriting pad
-          <span class="hw-modal-sub">— writes here, reads back as text a moment after you pause</span>
-        </div>
-        <button class="hw-close-btn" id="hwCloseBtn">✕ Close</button>
+  <!-- Settings modal: API key -->
+  <div class="modal-backdrop" id="settingsBackdrop">
+    <div class="settings-modal">
+      <div class="modal-header">
+        <div class="modal-title">⚙️ API settings</div>
+        <button class="close-btn" id="settingsCloseBtn">✕ Close</button>
       </div>
-      <div class="hw-modal-body">
-        <div class="hw-canvas-wrap">
-          <canvas class="hw-canvas" id="hwCanvas"></canvas>
-          <div class="hw-overlay" id="hwOverlay"></div>
-        </div>
+
+      <label class="field-label" for="apiKeyInput">Anthropic API key</label>
+      <div class="field-row">
+        <input class="field-input mono" id="apiKeyInput" type="password" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
+        <button class="field-btn" id="toggleKeyVisibility" title="Show/hide">👁</button>
       </div>
-      <div class="hw-modal-footer">
-        <div class="hw-toolbar">
-          <button class="mini-btn active" id="hwFine">• fine</button>
-          <button class="mini-btn" id="hwBold">● bold</button>
-          <button class="mini-btn" id="hwUndo" title="Undo stroke">↶ Undo</button>
-          <button class="mini-btn" id="hwClear" title="Clear">⟲ Clear</button>
-          <button class="mini-btn" id="hwRead" title="Recognize now">🔍 Read now</button>
-          <label class="hw-overlay-toggle">
-            <input type="checkbox" id="hwOverlayToggle"> show digital
-          </label>
-        </div>
-        <div class="hw-status" id="hwStatus">Write a step above — it auto-reads a moment after you pause.</div>
-        <button class="btn small" id="hwInsert">➕ Insert as step</button>
+
+      <label class="field-label" for="modelInput">Model</label>
+      <input class="field-input mono" id="modelInput" type="text" placeholder="claude-sonnet-5" spellcheck="false">
+
+      <p class="field-note">
+        Your key is stored only in this browser and used directly by this page to contact Anthropic. Get a key at
+        <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a>.
+      </p>
+
+      <div class="settings-actions">
+        <button class="btn ghost" id="clearKeyBtn">Remove key</button>
+        <button class="btn primary" id="saveKeyBtn">Save</button>
       </div>
+      <div class="settings-status" id="settingsStatus"></div>
     </div>
   </div>
 
@@ -361,219 +385,172 @@
   });
 
   // ============================================================
-  // STEPS LIST (row-based, each row independently checkable)
+  // API KEY / SETTINGS
   // ============================================================
-  const stepsList = document.getElementById('stepsList');
-  const rowTimers = new WeakMap();
+  const KEY_STORAGE = 'mathnotebook_anthropic_key';
+  const MODEL_STORAGE = 'mathnotebook_anthropic_model';
+  const DEFAULT_MODEL = 'claude-sonnet-5';
 
-  function rows(){ return Array.from(stepsList.querySelectorAll('.step-row')); }
+  function safeGet(k){ try{ return window.localStorage.getItem(k); } catch(e){ return null; } }
+  function safeSet(k, v){ try{ window.localStorage.setItem(k, v); } catch(e){} }
+  function safeRemove(k){ try{ window.localStorage.removeItem(k); } catch(e){} }
 
-  function createStepRow(afterRow, isFirst){
-    const row = document.createElement('div');
-    row.className = 'step-row' + (isFirst ? ' first-row' : '');
+  let apiKey = safeGet(KEY_STORAGE) || '';
+  let apiModel = safeGet(MODEL_STORAGE) || DEFAULT_MODEL;
 
-    const arrow = document.createElement('div');
-    arrow.className = 'step-arrow';
-    arrow.textContent = isFirst ? '' : '\u2192';
-
-    const text = document.createElement('div');
-    text.className = 'step-text';
-    text.contentEditable = 'true';
-    text.spellcheck = false;
-    text.setAttribute('data-placeholder', isFirst ? '35 + 180 \u00f7 15 \u2212 5 \u00d7 7' : 'next step\u2026');
-
-    const status = document.createElement('div');
-    status.className = 'step-status';
-
-    const del = document.createElement('button');
-    del.className = 'step-del';
-    del.textContent = '\u2715';
-    del.title = 'Remove step';
-
-    row.appendChild(arrow);
-    row.appendChild(text);
-    row.appendChild(status);
-    row.appendChild(del);
-
-    if(afterRow && afterRow.nextSibling){
-      stepsList.insertBefore(row, afterRow.nextSibling);
-    } else if(afterRow){
-      stepsList.appendChild(row);
+  const keyBanner = document.getElementById('keyBanner');
+  const canvasArea = document.getElementById('canvasArea');
+  function refreshBanner(){
+    if(apiKey){
+      keyBanner.classList.remove('show');
+      canvasArea.classList.remove('with-banner');
     } else {
-      stepsList.appendChild(row);
-    }
-
-    text.addEventListener('input', () => {
-      clearStatus(row);
-      scheduleCheck(row, 1100);
-    });
-    text.addEventListener('blur', () => {
-      clearTimeout(rowTimers.get(row));
-      checkRow(row);
-    });
-    text.addEventListener('keydown', (e) => {
-      if(e.key === 'Enter'){
-        e.preventDefault();
-        clearTimeout(rowTimers.get(row));
-        checkRow(row);
-        const newRow = createStepRow(row, false);
-        newRow.querySelector('.step-text').focus();
-      } else if(e.key === 'Backspace' && text.textContent === '' && !isFirst && rows().length > 1){
-        e.preventDefault();
-        const prev = row.previousElementSibling;
-        row.remove();
-        if(prev){
-          const prevText = prev.querySelector('.step-text');
-          prevText.focus();
-          placeCaretEnd(prevText);
-        }
-      }
-    });
-
-    del.addEventListener('click', () => {
-      if(rows().length <= 1) return;
-      const prev = row.previousElementSibling;
-      row.remove();
-      if(prev){ prev.querySelector('.step-text').focus(); }
-    });
-
-    return row;
-  }
-
-  function placeCaretEnd(el){
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    range.collapse(false);
-    const sel = window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(range);
-  }
-
-  function clearStatus(row){
-    const textEl = row.querySelector('.step-text');
-    const statusEl = row.querySelector('.step-status');
-    textEl.classList.remove('correct','incorrect');
-    statusEl.className = 'step-status';
-    statusEl.textContent = '';
-  }
-
-  function setRowStatus(row, state){
-    const textEl = row.querySelector('.step-text');
-    const statusEl = row.querySelector('.step-status');
-    textEl.classList.remove('correct','incorrect');
-    statusEl.className = 'step-status';
-    if(state === 'checking'){
-      statusEl.classList.add('checking');
-      statusEl.textContent = '\u22ef';
-    } else if(state === 'correct'){
-      textEl.classList.add('correct');
-      statusEl.classList.add('correct');
-      statusEl.textContent = '\u2713';
-    } else if(state === 'incorrect'){
-      textEl.classList.add('incorrect');
-      statusEl.classList.add('incorrect');
-      statusEl.textContent = '\u2717';
-    } else {
-      statusEl.textContent = '';
+      keyBanner.classList.add('show');
+      canvasArea.classList.add('with-banner');
     }
   }
+  refreshBanner();
 
-  function scheduleCheck(row, delay){
-    clearTimeout(rowTimers.get(row));
-    rowTimers.set(row, setTimeout(() => checkRow(row), delay));
+  const settingsBackdrop = document.getElementById('settingsBackdrop');
+  const settingsBtn = document.getElementById('settingsBtn');
+  const settingsCloseBtn = document.getElementById('settingsCloseBtn');
+  const bannerAddKey = document.getElementById('bannerAddKey');
+  const apiKeyInput = document.getElementById('apiKeyInput');
+  const modelInput = document.getElementById('modelInput');
+  const toggleKeyVisibility = document.getElementById('toggleKeyVisibility');
+  const saveKeyBtn = document.getElementById('saveKeyBtn');
+  const clearKeyBtn = document.getElementById('clearKeyBtn');
+  const settingsStatus = document.getElementById('settingsStatus');
+
+  function openSettings(){
+    apiKeyInput.value = apiKey;
+    modelInput.value = apiModel;
+    settingsStatus.textContent = '';
+    settingsStatus.className = 'settings-status';
+    settingsBackdrop.classList.add('open');
   }
+  function closeSettings(){ settingsBackdrop.classList.remove('open'); }
+  settingsBtn.addEventListener('click', openSettings);
+  bannerAddKey.addEventListener('click', openSettings);
+  settingsCloseBtn.addEventListener('click', closeSettings);
+  settingsBackdrop.addEventListener('click', (e) => { if(e.target === settingsBackdrop) closeSettings(); });
 
-  async function checkRow(row){
-    if(row.classList.contains('first-row')) return;
-    const prev = row.previousElementSibling;
-    if(!prev) return;
-    const prevText = prev.querySelector('.step-text').textContent.trim();
-    const curText = row.querySelector('.step-text').textContent.trim();
-    if(!prevText || !curText){ clearStatus(row); return; }
+  toggleKeyVisibility.addEventListener('click', () => {
+    apiKeyInput.type = apiKeyInput.type === 'password' ? 'text' : 'password';
+  });
 
-    setRowStatus(row, 'checking');
+  saveKeyBtn.addEventListener('click', () => {
+    apiKey = apiKeyInput.value.trim();
+    apiModel = modelInput.value.trim() || DEFAULT_MODEL;
+    safeSet(KEY_STORAGE, apiKey);
+    safeSet(MODEL_STORAGE, apiModel);
+    refreshBanner();
+    settingsStatus.className = 'settings-status ok';
+    settingsStatus.textContent = apiKey ? '\u2713 Saved.' : 'Key removed.';
+  });
+  clearKeyBtn.addEventListener('click', () => {
+    apiKey = '';
+    apiKeyInput.value = '';
+    safeRemove(KEY_STORAGE);
+    refreshBanner();
+    settingsStatus.className = 'settings-status';
+    settingsStatus.textContent = 'Key removed from this browser.';
+  });
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape' && settingsBackdrop.classList.contains('open')) closeSettings();
+  });
+
+  async function callAnthropic(messages, maxTokens){
+    if(!apiKey){
+      const err = new Error('No API key set'); err.code = 'NO_KEY'; throw err;
+    }
+    let res;
     try{
-      const res = await fetch('https://api.anthropic.com/v1/messages', {
+      res = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'claude-sonnet-4-6',
-          max_tokens: 20,
-          messages: [{
-            role: 'user',
-            content: "You are checking one step of a handwritten arithmetic/algebra working. Previous line: \"" + prevText + "\". Next line: \"" + curText + "\". Is the next line a mathematically correct, faithful next step from the previous line (correct simplification, correct order of operations, no computation error)? Reply with exactly one word: CORRECT or INCORRECT."
-          }]
-        })
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({ model: apiModel, max_tokens: maxTokens, messages })
       });
-      const data = await res.json();
-      const block = (data.content || []).find(b => b.type === 'text');
-      const verdict = (block ? block.text : '').trim().toUpperCase();
-      if(verdict.startsWith('CORRECT')) setRowStatus(row, 'correct');
-      else if(verdict.startsWith('INCORRECT')) setRowStatus(row, 'incorrect');
-      else clearStatus(row);
-    } catch(err){
-      clearStatus(row);
+    } catch(networkErr){
+      const err = new Error('Network/CORS error reaching Anthropic'); err.code = 'NETWORK'; throw err;
     }
+    if(!res.ok){
+      let msg = 'Request failed (' + res.status + ')';
+      try{ const j = await res.json(); if(j && j.error && j.error.message) msg = j.error.message; }catch(e){}
+      const err = new Error(msg);
+      err.code = res.status === 401 ? 'BAD_KEY' : 'API_ERROR';
+      err.status = res.status;
+      throw err;
+    }
+    return res.json();
   }
 
-  function addStepLine(text){
-    if(!text) return;
-    const all = rows();
-    let lastRow = all[all.length - 1];
-    let targetRow;
-    if(lastRow && lastRow.querySelector('.step-text').textContent.trim() === ''){
-      targetRow = lastRow;
+  function friendlyError(err){
+    if(err.code === 'NO_KEY') return 'Add your API key (\u2699\ufe0f) to enable reading.';
+    if(err.code === 'BAD_KEY') return 'API key rejected \u2014 check it in Settings.';
+    if(err.code === 'NETWORK') return "Couldn't reach Anthropic \u2014 check your connection.";
+    return err.message || 'Something went wrong.';
+  }
+
+  // ============================================================
+  // PAPER STYLE (blank default / lined / dotted)
+  // ============================================================
+  const paperStyleSeg = document.getElementById('paperStyleSeg');
+  let currentPaperStyle = 'blank';
+
+  function applyPaperStyle(){
+    canvas.style.backgroundColor = 'var(--paper)';
+    if(currentPaperStyle === 'blank'){
+      canvas.style.backgroundImage = 'none';
+    } else if(currentPaperStyle === 'dotted'){
+      canvas.style.backgroundImage = 'radial-gradient(var(--paper-dot) 1.3px, transparent 1.4px)';
+      canvas.style.backgroundSize = '24px 24px';
+      canvas.style.backgroundPosition = '12px 12px';
     } else {
-      targetRow = createStepRow(lastRow || null, all.length === 0);
+      canvas.style.backgroundImage = 'repeating-linear-gradient(to bottom, transparent 0, transparent 35px, var(--paper-rule) 35px, var(--paper-rule) 36px)';
+      canvas.style.backgroundSize = 'auto';
     }
-    targetRow.querySelector('.step-text').textContent = text;
-    stepsList.scrollTop = stepsList.scrollHeight;
-    window.scrollTo(0, document.body.scrollHeight);
-    if(!targetRow.classList.contains('first-row')) checkRow(targetRow);
   }
 
-  function resetSteps(){
-    stepsList.innerHTML = '';
-    const first = createStepRow(null, true);
-    first.querySelector('.step-text').focus();
-  }
-  resetSteps();
-
-  document.getElementById('clearAll').addEventListener('click', () => {
-    if(!confirm('Clear the whole page? This removes all steps.')) return;
-    resetSteps();
+  paperStyleSeg.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-style]');
+    if(!btn) return;
+    paperStyleSeg.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentPaperStyle = btn.dataset.style;
+    applyPaperStyle();
   });
 
   // ============================================================
-  // HANDWRITING PAD (fullscreen modal)
+  // HANDWRITING CANVAS + ON-PAGE DIGITAL READING
   // ============================================================
   const INK_COLOR = '#232323';
-  const backdrop = document.getElementById('hwBackdrop');
-  const openBtn = document.getElementById('addHandwriting');
-  const closeBtn = document.getElementById('hwCloseBtn');
   const canvas = document.getElementById('hwCanvas');
-  const wrap = canvas.parentElement;
-  const overlay = document.getElementById('hwOverlay');
+  const wrap = document.getElementById('canvasWrap');
+  const overlayLayer = document.getElementById('overlayLayer');
+  const statusChip = document.getElementById('statusChip');
   const fineBtn = document.getElementById('hwFine');
   const boldBtn = document.getElementById('hwBold');
+  const digitalToggle = document.getElementById('hwDigitalToggle');
   const undoBtn = document.getElementById('hwUndo');
   const clearBtn = document.getElementById('hwClear');
   const readBtn = document.getElementById('hwRead');
-  const overlayCheck = document.getElementById('hwOverlayToggle');
-  const status = document.getElementById('hwStatus');
-  const insertBtn = document.getElementById('hwInsert');
 
   const ctx = canvas.getContext('2d');
   const hw = {
     strokes: [],
     currentPath: null,
     lineWidth: 2.5,
-    recognized: '',
     debounceTimer: null,
     busy: false,
     cssW: 0,
     cssH: 0,
-    sized: false
+    lines: []
   };
 
   function sizeCanvasToWrap(){
@@ -587,9 +564,12 @@
     canvas.height = hw.cssH * dpr;
     ctx.setTransform(1,0,0,1,0,0);
     ctx.scale(dpr, dpr);
-    hw.sized = true;
     redrawFull();
+    renderOverlay();
   }
+  applyPaperStyle();
+  sizeCanvasToWrap();
+  window.addEventListener('resize', sizeCanvasToWrap);
 
   function redrawFull(){
     ctx.clearRect(0, 0, hw.cssW, hw.cssH);
@@ -605,68 +585,86 @@
       ctx.stroke();
     }
   }
-
   function hasInk(){ return hw.strokes.length > 0; }
-  function updateOverlay(){
-    overlay.textContent = (overlayCheck.checked && hw.recognized) ? hw.recognized : '';
+
+  function showChip(text, active){
+    statusChip.textContent = text;
+    statusChip.classList.toggle('active', !!active);
+    statusChip.classList.toggle('show', !!text);
   }
+
+  function renderOverlay(){
+    overlayLayer.innerHTML = '';
+    if(!digitalToggle.classList.contains('active')) return;
+    hw.lines.forEach((line) => {
+      const div = document.createElement('div');
+      const status = line.status || 'start';
+      div.className = 'overlay-line mono ' + (status === 'correct' ? 'correct' : status === 'incorrect' ? 'incorrect' : 'start');
+      div.textContent = line.text;
+      const yFrac = typeof line.y === 'number' ? Math.min(0.97, Math.max(0.03, line.y)) : 0.5;
+      div.style.top = (yFrac * hw.cssH) + 'px';
+      overlayLayer.appendChild(div);
+    });
+  }
+
+  digitalToggle.addEventListener('click', () => {
+    digitalToggle.classList.toggle('active');
+    renderOverlay();
+  });
+
   function scheduleRecognize(){
     clearTimeout(hw.debounceTimer);
-    hw.debounceTimer = setTimeout(recognize, 1100);
-  }
-  function resetStatus(){
-    status.textContent = 'Write a step above \u2014 it auto-reads a moment after you pause.';
+    hw.debounceTimer = setTimeout(recognizeAndCheck, 1100);
   }
 
-  async function recognize(){
+  function parseLinesResponse(raw){
+    let cleaned = raw.trim();
+    cleaned = cleaned.replace(/^```json/i, '').replace(/^```/,'').replace(/```$/,'').trim();
+    const parsed = JSON.parse(cleaned);
+    if(!parsed || !Array.isArray(parsed.lines)) throw new Error('bad shape');
+    return parsed.lines
+      .filter(l => l && typeof l.text === 'string' && l.text.trim() !== '')
+      .map(l => ({
+        text: l.text.trim(),
+        status: l.status,
+        y: typeof l.y === 'number' ? l.y : undefined
+      }));
+  }
+
+  async function recognizeAndCheck(){
     if(!hasInk() || hw.busy) return;
     hw.busy = true;
-    status.textContent = 'Reading\u2026';
-    status.classList.add('reading');
+    showChip('Reading\u2026', true);
     try{
-      // Export onto a solid white canvas — the live canvas pixels are transparent
-      // (the paper look is CSS only), and transparent backgrounds make the
-      // handwriting unreliable to read. Compositing onto white fixes recognition.
-      const exportCanvas = document.createElement('canvas');
-      exportCanvas.width = canvas.width;
-      exportCanvas.height = canvas.height;
-      const exportCtx = exportCanvas.getContext('2d');
-      exportCtx.fillStyle = '#ffffff';
-      exportCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
-      exportCtx.drawImage(canvas, 0, 0);
-      const dataUrl = exportCanvas.toDataURL('image/png');
+      const dataUrl = canvas.toDataURL('image/png');
       const base64 = dataUrl.split(',')[1];
-      const res = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'claude-sonnet-4-6',
-          max_tokens: 300,
-          messages: [{
-            role: 'user',
-            content: [
-              { type: 'image', source: { type: 'base64', media_type: 'image/png', data: base64 } },
-              { type: 'text', text: "Transcribe only the handwritten math shown into plain text using standard characters (+ - \u00d7 \u00f7 = ^ \u221a, parentheses, fractions written as a/b). Output exactly what is written, character for character \u2014 do not solve, simplify, round, or add anything that isn't drawn. Reply with the transcription only, no commentary, no markdown. If nothing legible is written, reply with exactly: (blank)" }
-            ]
-          }]
-        })
-      });
-      const data = await res.json();
+      const data = await callAnthropic([{
+        role: 'user',
+        content: [
+          { type: 'image', source: { type: 'base64', media_type: 'image/png', data: base64 } },
+          { type: 'text', text:
+            "This image shows handwritten math worked step by step, top to bottom. " +
+            "Transcribe it line by line, in the order written, using standard characters (+ - \u00d7 \u00f7 = ^ \u221a, parentheses, fractions as a/b). " +
+            "For every line after the first, judge whether it is a mathematically correct, faithful next step from the line directly above it " +
+            "(correct simplification, correct order of operations, no computation error). The first line is the starting expression and is never judged. " +
+            "For every line also estimate \"y\": the vertical center of that handwritten line as a fraction of the image height, from 0 (top) to 1 (bottom). " +
+            "Respond with ONLY strict JSON, no markdown, no commentary, in exactly this shape: " +
+            "{\"lines\":[{\"text\":\"...\",\"status\":\"start\",\"y\":0.12},{\"text\":\"...\",\"status\":\"correct\",\"y\":0.30},{\"text\":\"...\",\"status\":\"incorrect\",\"y\":0.48}]}. " +
+            "Use \"status\":\"start\" only for the first line. If nothing legible is written, respond with {\"lines\":[]}."
+          }
+        ]
+      }], 700);
       const textBlock = (data.content || []).find(b => b.type === 'text');
-      let text = textBlock ? textBlock.text.trim() : '';
-      if(!text || text.toLowerCase() === '(blank)'){
-        hw.recognized = '';
-        status.textContent = 'Nothing legible yet \u2014 keep writing.';
-      } else {
-        hw.recognized = text;
-        status.textContent = 'Read as: ' + text;
-      }
+      const raw = textBlock ? textBlock.text : '{"lines":[]}';
+      hw.lines = parseLinesResponse(raw);
+      renderOverlay();
+      showChip(hw.lines.length ? '' : '', false);
     } catch(err){
-      status.textContent = "Couldn't reach recognition \u2014 try again.";
+      showChip(friendlyError(err), false);
+      setTimeout(() => showChip('', false), 3200);
+      if(err.code === 'NO_KEY') openSettings();
     } finally {
-      status.classList.remove('reading');
       hw.busy = false;
-      updateOverlay();
     }
   }
 
@@ -714,46 +712,17 @@
     hw.strokes.pop();
     redrawFull();
     if(hasInk()) scheduleRecognize();
-    else { hw.recognized=''; resetStatus(); updateOverlay(); }
+    else { hw.lines = []; renderOverlay(); showChip('', false); }
   });
   clearBtn.addEventListener('click', () => {
     clearTimeout(hw.debounceTimer);
     hw.strokes = [];
-    hw.recognized = '';
+    hw.lines = [];
     redrawFull();
-    resetStatus();
-    updateOverlay();
+    renderOverlay();
+    showChip('', false);
   });
-  readBtn.addEventListener('click', () => { clearTimeout(hw.debounceTimer); recognize(); });
-  overlayCheck.addEventListener('change', updateOverlay);
-  insertBtn.addEventListener('click', () => {
-    if(!hw.recognized){ status.textContent = 'Nothing recognized yet to insert.'; return; }
-    addStepLine(hw.recognized);
-    const prevText = status.textContent;
-    status.textContent = '\u2713 Added to steps \u2014 checking it now\u2026';
-    setTimeout(() => { status.textContent = prevText; }, 1600);
-  });
-
-  function openModal(){
-    backdrop.classList.add('open');
-    document.body.style.overflow = 'hidden';
-    requestAnimationFrame(() => {
-      if(!hw.sized) sizeCanvasToWrap();
-    });
-  }
-  function closeModal(){
-    backdrop.classList.remove('open');
-    document.body.style.overflow = '';
-  }
-  openBtn.addEventListener('click', openModal);
-  closeBtn.addEventListener('click', closeModal);
-  backdrop.addEventListener('click', (e) => { if(e.target === backdrop) closeModal(); });
-  document.addEventListener('keydown', (e) => {
-    if(e.key === 'Escape' && backdrop.classList.contains('open')) closeModal();
-  });
-  window.addEventListener('resize', () => {
-    if(backdrop.classList.contains('open')) sizeCanvasToWrap();
-  });
+  readBtn.addEventListener('click', () => { clearTimeout(hw.debounceTimer); recognizeAndCheck(); });
 })();
 </script>
 </body>
